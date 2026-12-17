@@ -41,6 +41,68 @@ router.post("/students", async (req, res) => {
     });
   }
 });
+router.patch("/students/:id", async (req, res) => {
+  try {
+    const validation = studentSchema.partial().safeParse(req.body);
+
+    if (!validation.success) {
+      return res.status(400).json({
+        success: false,
+        message: "Validation failed",
+        errors: validation.error.flatten(),
+      });
+    }
+
+    const student = await Student.findByIdAndUpdate(
+      req.params.id,
+      validation.data,
+      {
+        new: true,
+        runValidators: true,
+      }
+    );
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Student updated successfully",
+      data: student,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update student",
+    });
+  }
+});
+router.delete("/students/:id", async (req, res) => {
+  try {
+    const student = await Student.findByIdAndDelete(req.params.id);
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Student deleted successfully",
+    });
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete student",
+    });
+  }
+});
 router.get("/students", async (req, res) => {
   try {
     const {
